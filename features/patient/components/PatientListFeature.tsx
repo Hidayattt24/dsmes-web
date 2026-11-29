@@ -8,6 +8,10 @@ import { PatientStatistics } from "./PatientStatistics";
 import { PatientTable } from "./PatientTable";
 import { Select } from "@/components/ui/Select";
 import { MedicalGuideInfoModal } from "@/components/common/MedicalGuideInfoModal";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { useToast } from "@/components/ui/Toast";
+import { patientService } from "@/services/patientService";
+import type { Patient } from "@/types/patient";
 
 const complianceOptions = [
   { value: "Semua", label: "Semua Kepatuhan" },
@@ -25,6 +29,9 @@ const genderOptions = [
 export function PatientListFeature() {
   const pageRef = useRef<HTMLDivElement>(null);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const { showToast } = useToast();
   const {
     patients,
     stats,
@@ -41,7 +48,28 @@ export function PatientListFeature() {
     setComplianceFilter,
     setGenderFilter,
     setCurrentPage,
+    refetch,
   } = usePatients();
+
+  const handleDeletePatient = async () => {
+    if (!patientToDelete || deletingId) return;
+    const patient = patientToDelete;
+    setDeletingId(patient.id);
+    try {
+      await patientService.deletePatient(patient.id);
+      setPatientToDelete(null);
+      showToast({ type: "success", title: "Pasien dihapus", description: `${patient.name} tidak lagi muncul di daftar dan ekspor berikutnya.` });
+      if (currentPage > 1 && patients.length === 1) {
+        setCurrentPage(currentPage - 1);
+      } else {
+        void refetch();
+      }
+    } catch {
+      showToast({ type: "error", title: "Gagal menghapus pasien", description: "Data pasien tetap tersedia. Silakan coba lagi." });
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   // Create page numbers to display
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -93,6 +121,18 @@ export function PatientListFeature() {
         onClose={() => setIsGuideOpen(false)}
       />
 
+      <ConfirmationModal
+        open={patientToDelete !== null}
+        title="Hapus pasien?"
+        description={`Pasien ${patientToDelete?.name ?? "ini"} akan hilang dari daftar dan tidak dihitung dalam ekspor Feasibility berikutnya. Data historis tetap tersimpan.`}
+        variant="danger"
+        confirmText="Hapus Pasien"
+        cancelText="Batal"
+        loading={deletingId !== null}
+        onConfirm={handleDeletePatient}
+        onCancel={() => setPatientToDelete(null)}
+      />
+
       {/* Patient Statistics Bento Grid */}
       <div data-page-section><PatientStatistics stats={stats} /></div>
 
@@ -138,7 +178,7 @@ export function PatientListFeature() {
 
       {/* Patients Data Grid Card */}
       <div data-page-section className="premium-card overflow-hidden">
-        <PatientTable patients={patients} loading={isLoading} />
+        <PatientTable patients={patients} loading={isLoading} onDeleteClick={setPatientToDelete} deletingId={deletingId} />
 
         {/* Pagination bar */}
         {!isLoading && totalCount > 0 && (

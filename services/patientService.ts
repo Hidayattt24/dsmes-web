@@ -124,6 +124,10 @@ function mapBackendMeasurementToFrontend(m: any): PatientMeasurement {
 }
 
 export const patientService = {
+  async deletePatient(id: string): Promise<void> {
+    await axiosInstance.delete(`/admin/patients/${id}`);
+  },
+
   /** Fetch patients with backend filtering and pagination */
   async getPatients(params?: {
     search?: string;

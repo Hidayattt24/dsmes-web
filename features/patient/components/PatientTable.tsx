@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/Badge";
 interface PatientTableProps {
   readonly patients: Patient[];
   readonly loading: boolean;
+  readonly onDeleteClick: (patient: Patient) => void;
+  readonly deletingId: string | null;
 }
 
 function GlucoseStatusBadge({ patient }: { readonly patient: Patient }) {
@@ -40,7 +42,7 @@ function GlucoseStatusBadge({ patient }: { readonly patient: Patient }) {
   return <Badge variant={variant}>{label}</Badge>;
 }
 
-export function PatientTable({ patients, loading }: PatientTableProps) {
+export function PatientTable({ patients, loading, onDeleteClick, deletingId }: PatientTableProps) {
   const columns: TableColumn<Patient>[] = [
     {
       key: "name",
@@ -90,12 +92,23 @@ export function PatientTable({ patients, loading }: PatientTableProps) {
       header: "Aksi",
       className: "text-right",
       render: (row) => (
-        <Link
-          href={`/admin/data-pasien/${row.id}`}
-          className="text-[11px] font-bold text-[#3B67FC] hover:underline underline-offset-4 uppercase tracking-widest"
-        >
-          Detail
-        </Link>
+        <div className="flex items-center justify-end gap-3">
+          <Link
+            href={`/admin/data-pasien/${row.id}`}
+            className="text-[11px] font-bold text-[#3B67FC] hover:underline underline-offset-4 uppercase tracking-widest"
+          >
+            Detail
+          </Link>
+          <button
+            type="button"
+            onClick={() => onDeleteClick(row)}
+            disabled={deletingId !== null}
+            aria-label={`Hapus pasien ${row.name}`}
+            className="text-[11px] font-bold text-[#C53030] hover:underline underline-offset-4 uppercase tracking-widest cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Hapus
+          </button>
+        </div>
       ),
     },
   ];
