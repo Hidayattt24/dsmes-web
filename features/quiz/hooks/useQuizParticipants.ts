@@ -43,7 +43,55 @@ export function useQuizParticipants(quizId: string): UseQuizParticipantsReturn {
         setQuiz(quizDetail);
         setParticipants(pList);
         setPair(pairDetail);
-        setComparison(comparisonRows);
+
+        const preId = pairDetail?.preTest?.id ?? (quizDetail.type === "PRE_TEST" ? quizDetail.id : quizDetail.sourcePreTestId);
+        const postId = pairDetail?.postTest?.id ?? (quizDetail.type === "POST_TEST" ? quizDetail.id : quizDetail.pairedQuestionnaireId);
+
+        let preParticipants: QuizParticipant[] = quizDetail.type === "PRE_TEST" ? pList : [];
+        let postParticipants: QuizParticipant[] = quizDetail.type === "POST_TEST" ? pList : [];
+
+        if (preId && quizDetail.type !== "PRE_TEST") {
+          preParticipants = await quizService.getParticipantsByQuizId(preId, rolePrefix).catch(() => []);
+        }
+        if (postId && quizDetail.type !== "POST_TEST") {
+          postParticipants = await quizService.getParticipantsByQuizId(postId, rolePrefix).catch(() => []);
+        }
+
+        const firstPreByPatient = new Map<string, QuizParticipant>();
+        for (const p of preParticipants) {
+          firstPreByPatient.set(p.patientId, p);
+        }
+        const latestPostByPatient = new Map<string, QuizParticipant>();
+        for (const p of postParticipants) {
+          if (!latestPostByPatient.has(p.patientId)) {
+            latestPostByPatient.set(p.patientId, p);
+          }
+        }
+
+        if (comparisonRows && comparisonRows.length > 0) {
+          const enrichedComparison = comparisonRows.map((row) => {
+            const preFallback = firstPreByPatient.get(row.patientId);
+            const postFallback = latestPostByPatient.get(row.patientId);
+            const preDsmqr = row.preDsmqr ?? preFallback?.scoreDsmqr ?? null;
+            const preDsmes = row.preDsmes ?? preFallback?.scoreDsmes ?? row.preTestScore ?? preFallback?.score ?? null;
+            const postDsmqr = row.postDsmqr ?? postFallback?.scoreDsmqr ?? null;
+            const postDsmes = row.postDsmes ?? postFallback?.scoreDsmes ?? row.postTestScore ?? postFallback?.score ?? null;
+            const dsmqrChange = row.dsmqrChange ?? (preDsmqr != null && postDsmqr != null ? postDsmqr - preDsmqr : null);
+            const dsmesChange = row.dsmesChange ?? (preDsmes != null && postDsmes != null ? postDsmes - preDsmes : null);
+            return {
+              ...row,
+              preDsmqr,
+              preDsmes,
+              postDsmqr,
+              postDsmes,
+              dsmqrChange,
+              dsmesChange,
+            };
+          });
+          setComparison(enrichedComparison);
+        } else {
+          setComparison(comparisonRows);
+        }
       } else {
         setError("Kuesioner tidak ditemukan.");
       }

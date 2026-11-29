@@ -80,21 +80,26 @@ const createEmptyCategory = (
   questions: [createEmptyQuestion()],
 });
 
-const createInstrumentChoices = (category: "DSMQR" | "DSMES"): FormChoice[] =>
-  category === "DSMQR"
-    ? [
-        createEmptyChoice("Sangat sesuai", false, 4),
-        createEmptyChoice("Sesuai", false, 3),
-        createEmptyChoice("Kurang sesuai", false, 2),
-        createEmptyChoice("Tidak sesuai", false, 1),
-      ]
-    : [
-        createEmptyChoice("Sama sekali tidak yakin", false, 1),
-        createEmptyChoice("Sedikit yakin", false, 2),
-        createEmptyChoice("Cukup yakin", false, 3),
-        createEmptyChoice("Yakin", false, 4),
-        createEmptyChoice("Sangat yakin", false, 5),
-      ];
+const REVERSED_DSMQR_QUESTIONS = new Set([5, 7, 10, 11, 12, 13, 14, 15, 16, 18, 20]);
+
+const createInstrumentChoices = (category: "DSMQR" | "DSMES", questionNumber = 1): FormChoice[] => {
+  if (category === "DSMQR") {
+    const isReversed = REVERSED_DSMQR_QUESTIONS.has(questionNumber);
+    return [
+      createEmptyChoice("Sangat sesuai", false, isReversed ? 0 : 3),
+      createEmptyChoice("Sesuai", false, isReversed ? 1 : 2),
+      createEmptyChoice("Kurang sesuai", false, isReversed ? 2 : 1),
+      createEmptyChoice("Tidak sesuai", false, isReversed ? 3 : 0),
+    ];
+  }
+  return [
+    createEmptyChoice("Sama sekali tidak yakin", false, 1),
+    createEmptyChoice("Sedikit yakin", false, 2),
+    createEmptyChoice("Cukup yakin", false, 3),
+    createEmptyChoice("Yakin", false, 4),
+    createEmptyChoice("Sangat yakin", false, 5),
+  ];
+};
 
 export function useQuizForm(quizId?: string) {
   const router = useRouter();
@@ -307,8 +312,9 @@ export function useQuizForm(quizId?: string) {
       }
       const instrumentCategory = updatedCats[catIndex].instrumentCategory;
       const question = createEmptyQuestion();
+      const nextQuestionNumber = updatedCats[catIndex].questions.length + 1;
       if (instrumentCategory === "DSMQR" || instrumentCategory === "DSMES") {
-        question.choices = createInstrumentChoices(instrumentCategory);
+        question.choices = createInstrumentChoices(instrumentCategory, nextQuestionNumber);
       }
       updatedCats[catIndex] = {
         ...updatedCats[catIndex],

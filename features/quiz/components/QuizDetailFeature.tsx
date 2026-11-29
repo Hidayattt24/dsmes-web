@@ -548,15 +548,43 @@ export function QuizDetailFeature({ quizId }: QuizDetailFeatureProps) {
               </div>
               <p className="text-xs text-[#4A5568] leading-relaxed">
                 <strong>Skor Total DSMQR</strong> = Penjumlahan bobot seluruh
-                pilihan jawaban pada kategori DSMQR.
+                item pertanyaan pada kategori DSMQR menggunakan skala{" "}
+                <strong>0 – 3</strong>:
               </p>
-              <div className="bg-white p-4 rounded-xl border border-amber-100 text-center text-xs text-[#718096] shadow-2xs">
-                Rentang batas skor DSMQR belum ditetapkan. Kategori akan
-                tampil di sini setelah rentang diberikan.
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="bg-white p-3.5 rounded-xl border border-amber-200 shadow-2xs space-y-1.5">
+                  <span className="block text-xs font-bold text-slate-800">
+                    Skor Normal (Pernyataan Positif)
+                  </span>
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-medium text-[#4A5568]">
+                    <span>• Sangat sesuai = <strong className="text-amber-800">3</strong></span>
+                    <span>• Sesuai = <strong className="text-amber-800">2</strong></span>
+                    <span>• Kurang sesuai = <strong className="text-amber-800">1</strong></span>
+                    <span>• Tidak sesuai = <strong className="text-amber-800">0</strong></span>
+                  </div>
+                </div>
+                <div className="bg-white p-3.5 rounded-xl border border-amber-200 shadow-2xs space-y-1.5">
+                  <span className="block text-xs font-bold text-slate-800">
+                    Skor Terbalik (Reverse Scoring)
+                  </span>
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-medium text-[#4A5568]">
+                    <span>• Sangat sesuai = <strong className="text-amber-800">0</strong></span>
+                    <span>• Sesuai = <strong className="text-amber-800">1</strong></span>
+                    <span>• Kurang sesuai = <strong className="text-amber-800">2</strong></span>
+                    <span>• Tidak sesuai = <strong className="text-amber-800">3</strong></span>
+                  </div>
+                </div>
               </div>
-              <p className="text-[11px] italic text-[#718096] pt-1">
+              <div className="bg-amber-50/70 px-3.5 py-2.5 rounded-xl border border-amber-200/70 text-[11px] text-amber-900 leading-relaxed">
+                <strong>Nomor Pertanyaan Skor Terbalik:</strong> Soal No.{" "}
+                <span className="font-bold">
+                  5, 7, 10, 11, 12, 13, 14, 15, 16, 18, dan 20
+                </span>
+                .
+              </div>
+              <p className="text-[11px] italic text-[#718096] pt-0.5">
                 *Dibandingkan antara skor Pre-Test dan Post-Test untuk melihat
-                perkembangan pasien.
+                perkembangan manajemen mandiri diabetes pasien.
               </p>
             </div>
           </div>

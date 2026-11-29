@@ -385,20 +385,35 @@ export const quizService = {
         dsmes_change?: number | null;
         dsmqr_change?: number | null;
       }>;
-      return items.map((item) => ({
-        patientId: item.patient_id,
-        patientName: item.patient_name,
-        preTestScore: item.pre_test_score ?? item.pre_attempt?.score ?? null,
-        postTestScore: item.post_test_score ?? item.post_attempt?.score ?? null,
-        change: item.change ?? item.score_change ?? null,
-        status: item.status,
-        preDsmes: item.pre_attempt?.score_dsmes ?? null,
-        postDsmes: item.post_attempt?.score_dsmes ?? null,
-        dsmesChange: item.dsmes_change ?? null,
-        preDsmqr: item.pre_attempt?.score_dsmqr ?? null,
-        postDsmqr: item.post_attempt?.score_dsmqr ?? null,
-        dsmqrChange: item.dsmqr_change ?? null,
-      }));
+      return items.map((item) => {
+        const preScore = item.pre_test_score ?? item.pre_attempt?.score ?? null;
+        const postScore = item.post_test_score ?? item.post_attempt?.score ?? null;
+        const preDsmes = item.pre_attempt?.score_dsmes ?? preScore;
+        const postDsmes = item.post_attempt?.score_dsmes ?? postScore;
+        const preDsmqr = item.pre_attempt?.score_dsmqr ?? null;
+        const postDsmqr = item.post_attempt?.score_dsmqr ?? null;
+        const dsmesChange =
+          item.dsmes_change ??
+          (preDsmes != null && postDsmes != null ? postDsmes - preDsmes : null);
+        const dsmqrChange =
+          item.dsmqr_change ??
+          (preDsmqr != null && postDsmqr != null ? postDsmqr - preDsmqr : null);
+
+        return {
+          patientId: item.patient_id,
+          patientName: item.patient_name,
+          preTestScore: preScore,
+          postTestScore: postScore,
+          change: item.change ?? item.score_change ?? null,
+          status: item.status,
+          preDsmes,
+          postDsmes,
+          dsmesChange,
+          preDsmqr,
+          postDsmqr,
+          dsmqrChange,
+        };
+      });
     } catch {
       return null;
     }
